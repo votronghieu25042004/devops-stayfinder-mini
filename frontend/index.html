@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StayFinder - DevOps</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        form {
+            margin-bottom: 20px;
+        }
+
+        input,
+        button {
+            padding: 8px;
+            margin-right: 5px;
+        }
+
+        li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>StayFinder - Quản lý phòng (22CT3)</h1>
+
+    <form id="roomForm">
+        <input type="text" id="name" placeholder="Tên phòng (vd: Phòng Đơn)" required>
+        <input type="number" id="price" placeholder="Giá phòng (vd: 500000)" required>
+        <button type="submit">Thêm phòng</button>
+    </form>
+
+    <h3>Danh sách phòng hiện có:</h3>
+    <ul id="roomList"></ul>
+
+    <script>
+        // Gọi tới Backend API mà bạn vừa tạo ở Bước 2
+        const API_URL = 'http://localhost:5000/api/rooms';
+
+        // Hàm GET: Lấy dữ liệu và hiển thị
+        async function fetchRooms() {
+            try {
+                const res = await fetch(API_URL);
+                const rooms = await res.json();
+                document.getElementById('roomList').innerHTML = rooms.map(r =>
+                    `<li><strong>${r.name}</strong> - Giá: ${r.price.toLocaleString()} VNĐ</li>`
+                ).join('');
+            } catch (error) {
+                console.error("Lỗi tải dữ liệu:", error);
+            }
+        }
+
+        // Hàm POST: Gửi dữ liệu từ Form
+        document.getElementById('roomForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const price = document.getElementById('price').value;
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, price })
+                });
+
+                // Xóa trắng ô nhập liệu sau khi thêm xong
+                document.getElementById('name').value = '';
+                document.getElementById('price').value = '';
+
+                // Cập nhật lại danh sách
+                fetchRooms();
+            } catch (error) {
+                console.error("Lỗi khi thêm:", error);
+            }
+        });
+
+        // Tự động tải dữ liệu khi vừa mở trang
+        fetchRooms();
+    </script>
+</body>
+
+</html>
