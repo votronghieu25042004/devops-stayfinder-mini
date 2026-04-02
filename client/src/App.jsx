@@ -1,120 +1,84 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { useState, useEffect } from 'react'
+import axios from 'axios'
+import About from './components/About'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [aboutData, setAboutData] = useState({})
+  const [items, setItems] = useState([])
+  const [newItem, setNewItem] = useState({ name: '', description: '' })
+  const [health, setHealth] = useState('')
+
+  const BE_URL = 'http://localhost:5000'
+
+  useEffect(() => {
+    // Fetch About
+    axios.get(`${BE_URL}/about`)
+      .then(res => setAboutData(res.data))
+      .catch(err => console.error(err))
+
+    // Fetch Health
+    axios.get(`${BE_URL}/health`)
+      .then(res => setHealth(res.data.status))
+      .catch(err => console.error(err))
+
+    // Fetch Items
+    fetchItems()
+  }, [])
+
+  const fetchItems = () => {
+    axios.get(`${BE_URL}/api/items`)
+      .then(res => setItems(res.data))
+      .catch(err => console.error(err))
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    axios.post(`${BE_URL}/api/items`, newItem)
+      .then(() => {
+        fetchItems()
+        setNewItem({ name: '', description: '' })
+      })
+      .catch(err => console.error(err))
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="App">
+      <h1>DEVOPS MINI PROJECT</h1>
+      <div className="status">
+        Backend Status: <span style={{ color: health === 'ok' ? 'green' : 'red' }}>{health || 'loading...'}</span>
+      </div>
 
-      <div className="ticks"></div>
+      <About data={aboutData} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      <div className="item-section">
+        <h2>Danh sách Items (Database)</h2>
+        <form onSubmit={handleSubmit}>
+          <input 
+            type="text" 
+            placeholder="Tên Item" 
+            value={newItem.name} 
+            onChange={(e) => setNewItem({...newItem, name: e.target.value})}
+            required
+          />
+          <input 
+            type="text" 
+            placeholder="Mô tả" 
+            value={newItem.description} 
+            onChange={(e) => setNewItem({...newItem, description: e.target.value})}
+          />
+          <button type="submit">Thêm mới</button>
+        </form>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <ul>
+          {items.map(item => (
+            <li key={item._id}>
+              <strong>{item.name}</strong>: {item.description}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   )
 }
 
